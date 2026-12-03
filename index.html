@@ -20,7 +20,8 @@ html{min-height:100%;background:var(--sky-top)}
 body{min-height:100vh;font-family:Lora,Georgia,serif;color:var(--paper);
   background:linear-gradient(180deg,var(--sky-top) 0%,var(--sky-mid) 55%,var(--sky-low) 100%) fixed;
   padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);
-  -webkit-user-select:none;user-select:none}
+  -webkit-user-select:none;user-select:none;isolation:isolate}
+video.bg{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1;opacity:.38;pointer-events:none}
 main{max-width:760px;margin:0 auto;padding:48px 20px 64px}
 h1{font-family:Rye,Georgia,serif;font-weight:400;font-size:clamp(2.6rem,10vw,5rem);line-height:1;color:var(--brass);text-shadow:0 3px 0 rgba(0,0,0,.35)}
 .sub{margin-top:12px;font-size:1.05rem;opacity:.9;max-width:46ch}
@@ -51,6 +52,7 @@ footer{margin-top:28px;font-size:.85rem;opacity:.75}
 </style>
 </head>
 <body>
+<video class="bg" src="media/fond.mp4" autoplay muted loop playsinline aria-hidden="true" tabindex="-1"></video>
 <main>
   <h1>Jocker Wink</h1>
   <p class="sub">Premium Music. Écoute ma country en streaming, directement sur le site.</p>
@@ -85,11 +87,10 @@ footer{margin-top:28px;font-size:.85rem;opacity:.75}
 <script>
 "use strict";
 /* ====== À MODIFIER ====== */
-// Tes morceaux : mets les fichiers .mp3 dans le dossier "music" à côté de index.html
+// Tes morceaux : les fichiers sont dans le dossier "music" à côté de index.html
 const TRACKS = [
-  { title: "White House Sky", file: "music/white-house-sky.mp3" },
-  { title: "Titre 2",         file: "music/titre-2.mp3" },
-  { title: "Titre 3",         file: "music/titre-3.mp3" }
+  { title: "Jocker Wink Mehdi", file: "music/jocker-wink-mehdi.m4a" },
+  { title: "Ritmo Veloz Favela", file: "music/ritmo-veloz-favela.m4a" }
 ];
 // Empreinte SHA-256 du code premium (code actuel : WINK2026 — à changer, voir le guide)
 const CODE_HASH = "3f0b518325c9f63610b3de68ce7e57eb3b30f5e6576876560232cbb3c8150860";
@@ -158,6 +159,8 @@ function load(i, autoplay){
   [...$("list").children].forEach((li,k) => li.setAttribute("aria-current", k === i ? "true" : "false"));
   if(autoplay) audio.play().catch(()=>{});
 }
+
+if(matchMedia("(prefers-reduced-motion: reduce)").matches){ document.querySelector("video.bg").removeAttribute("autoplay"); document.querySelector("video.bg").pause(); }
 
 /* Freins anti-téléchargement (dissuasion) */
 document.addEventListener("contextmenu", e => e.preventDefault());
