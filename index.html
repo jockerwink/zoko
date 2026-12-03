@@ -21,7 +21,10 @@ body{min-height:100vh;font-family:Lora,Georgia,serif;color:var(--paper);
   background:linear-gradient(180deg,var(--sky-top) 0%,var(--sky-mid) 55%,var(--sky-low) 100%) fixed;
   padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);
   -webkit-user-select:none;user-select:none;isolation:isolate}
-video.bg{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1;opacity:.38;pointer-events:none}
+.hero{display:flex;align-items:center;gap:24px;flex-wrap:wrap}
+.hero img{width:170px;height:auto;aspect-ratio:3/4;object-fit:cover;object-position:50% 20%;border:3px solid var(--brass);border-radius:6px;box-shadow:0 0 0 6px #0004,0 10px 30px #0006;pointer-events:none}
+.stage{position:relative;aspect-ratio:4/3;max-height:380px;width:100%;margin-bottom:16px;background:#000;border:2px solid var(--brass);border-radius:4px;overflow:hidden}
+.stage video{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
 main{max-width:760px;margin:0 auto;padding:48px 20px 64px}
 h1{font-family:Rye,Georgia,serif;font-weight:400;font-size:clamp(2.6rem,10vw,5rem);line-height:1;color:var(--brass);text-shadow:0 3px 0 rgba(0,0,0,.35)}
 .sub{margin-top:12px;font-size:1.05rem;opacity:.9;max-width:46ch}
@@ -52,10 +55,14 @@ footer{margin-top:28px;font-size:.85rem;opacity:.75}
 </style>
 </head>
 <body>
-<video class="bg" src="media/fond.mp4" autoplay muted loop playsinline aria-hidden="true" tabindex="-1"></video>
 <main>
-  <h1>Jocker Wink</h1>
-  <p class="sub">Premium Music. Écoute ma country en streaming, directement sur le site.</p>
+  <header class="hero">
+    <img src="media/jocker-wink.jpg" alt="Jocker Wink avec son casque violet" width="170" height="227">
+    <div>
+      <h1>Jocker Wink</h1>
+      <p class="sub">Premium Music. Écoute mes musiques en streaming, directement sur le site.</p>
+    </div>
+  </header>
 
   <section class="panel" id="gate" aria-label="Accès premium">
     <p>Entre ton code premium pour écouter la musique.</p>
@@ -67,6 +74,7 @@ footer{margin-top:28px;font-size:.85rem;opacity:.75}
   </section>
 
   <section class="panel" id="player" aria-label="Lecteur">
+    <div class="stage"><video id="vid" muted loop playsinline preload="metadata" aria-hidden="true" tabindex="-1"></video></div>
     <div class="now" id="title">—</div>
     <div class="bar">
       <button class="ctl" id="prev" type="button" aria-label="Précédent">⏮</button>
@@ -87,16 +95,17 @@ footer{margin-top:28px;font-size:.85rem;opacity:.75}
 <script>
 "use strict";
 /* ====== À MODIFIER ====== */
-// Tes morceaux : les fichiers sont dans le dossier "music" à côté de index.html
+// Chaque morceau a sa vidéo (dossier "media") ; la vidéo joue en boucle pendant la musique
 const TRACKS = [
-  { title: "Jocker Wink Mehdi", file: "music/jocker-wink-mehdi.m4a" },
-  { title: "Ritmo Veloz Favela", file: "music/ritmo-veloz-favela.m4a" }
+  { title: "Jocker Wink Mehdi",   file: "music/jocker-wink-mehdi.m4a",   video: "media/video-mehdi.mp4",  pos: "50% 45%" },
+  { title: "Ritmo Veloz Favela",  file: "music/ritmo-veloz-favela.m4a",  video: "media/video-favela.mp4", pos: "50% 50%" }
 ];
 // Empreinte SHA-256 du code premium (code actuel : WINK2026 — à changer, voir le guide)
 const CODE_HASH = "3f0b518325c9f63610b3de68ce7e57eb3b30f5e6576876560232cbb3c8150860";
 /* ======================== */
 
 const $ = id => document.getElementById(id);
+const vid = document.getElementById("vid");
 let audio = null, idx = 0, seeking = false;
 
 async function sha256(t){
@@ -137,8 +146,8 @@ function build(){
   $("seek").oninput = () => { seeking = true; $("cur").textContent = fmt(audio.duration * $("seek").value / 1000); };
   $("seek").onchange = () => { audio.currentTime = audio.duration * $("seek").value / 1000; seeking = false; };
 
-  audio.onplay  = () => { $("play").textContent = "⏸"; $("play").setAttribute("aria-label","Pause"); };
-  audio.onpause = () => { $("play").textContent = "▶"; $("play").setAttribute("aria-label","Lecture"); };
+  audio.onplay  = () => { vid.play().catch(()=>{}); $("play").textContent = "⏸"; $("play").setAttribute("aria-label","Pause"); };
+  audio.onpause = () => { vid.pause(); $("play").textContent = "▶"; $("play").setAttribute("aria-label","Lecture"); };
   audio.onended = () => $("next").click();
   audio.onloadedmetadata = () => $("dur").textContent = fmt(audio.duration);
   audio.ontimeupdate = () => {
@@ -154,13 +163,12 @@ function build(){
 function load(i, autoplay){
   idx = i; $("err").textContent = "";
   audio.src = TRACKS[i].file;
+  vid.src = TRACKS[i].video; vid.style.objectPosition = TRACKS[i].pos; vid.currentTime = 0;
   $("title").textContent = TRACKS[i].title;
   $("seek").value = 0; $("cur").textContent = "0:00"; $("dur").textContent = "0:00";
   [...$("list").children].forEach((li,k) => li.setAttribute("aria-current", k === i ? "true" : "false"));
   if(autoplay) audio.play().catch(()=>{});
 }
-
-if(matchMedia("(prefers-reduced-motion: reduce)").matches){ document.querySelector("video.bg").removeAttribute("autoplay"); document.querySelector("video.bg").pause(); }
 
 /* Freins anti-téléchargement (dissuasion) */
 document.addEventListener("contextmenu", e => e.preventDefault());
