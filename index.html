@@ -7,6 +7,8 @@
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#14102a">
+<link rel="icon" type="image/png" href="media/icon-192.png">
+<link rel="apple-touch-icon" href="media/icon-192.png">
 <title>Jocker Wink — Premium Music</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rye&family=Lora:wght@400;600&display=swap" rel="stylesheet">
@@ -40,23 +42,40 @@ canvas{display:block;width:100%;height:64px;margin:14px 0 6px}
 .time{font-variant-numeric:tabular-nums;font-size:.9rem;min-width:42px;text-align:center}
 input[type=range]{accent-color:var(--brass);width:100%;min-width:0;background:none;padding:0}
 .ctrls{display:flex;align-items:center;justify-content:center;gap:14px;margin:14px 0 6px}
-.ctl{width:46px;height:46px;border-radius:50%;border:2px solid var(--brass);background:#0004;color:var(--brass);font-size:1.05rem;cursor:pointer}
-.ctl.main{background:var(--brass);color:var(--ink);width:62px;height:62px;font-size:1.3rem}
-.ctl.sm{width:38px;height:38px;font-size:.9rem;border-color:#fff4;color:var(--paper)}
+.ic{width:52%;height:52%;display:block}
+.ic.sm{width:20px;height:20px;flex:none}
+.ctl{display:grid;place-items:center;transition:transform .15s,background .15s;width:46px;height:46px;border-radius:50%;border:2px solid var(--brass);background:#0004;color:var(--brass);font-size:1.05rem;cursor:pointer}
+.ctl:active{transform:scale(.94)}
+.ctl.main{background:var(--brass);color:var(--ink);width:64px;height:64px;box-shadow:0 6px 20px #e8b04a55}
+.ctl.sm{width:38px;height:38px;border-color:#fff4;color:var(--paper)}
 .ctl[aria-pressed=true]{border-color:var(--brass);color:var(--brass);background:#e8b04a26}
 .opts{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:8px}
 .vol{display:flex;align-items:center;gap:8px;width:170px}
 ul{list-style:none;padding:0;margin-top:18px}
-.track{display:flex;justify-content:space-between;gap:12px;padding:14px 8px;border-top:1px solid #fff2;cursor:pointer;border-radius:4px}
+.track{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 8px;border-top:1px solid #fff2;cursor:pointer;border-radius:4px}
+.track .l{display:flex;align-items:center;gap:12px;min-width:0}
+.track img{width:64px;height:36px;object-fit:cover;border-radius:4px;flex:none;border:1px solid #fff3}
 .track:hover{background:#fff1}
 .track[aria-current=true]{color:var(--brass);font-weight:600;background:#e8b04a14}
-.lock{margin-top:16px;background:none;border:0;color:var(--paper);opacity:.7;text-decoration:underline;cursor:pointer}
+.lock{display:inline-flex;align-items:center;gap:8px;margin-top:16px;background:none;border:0;color:var(--paper);opacity:.75;cursor:pointer}
+.lock .ic{width:18px;height:18px}
+.lock:hover{opacity:1}
 footer{margin-top:26px;font-size:.85rem;opacity:.8;text-shadow:0 1px 8px #000}
 @media (prefers-reduced-motion:no-preference){h1{animation:rise .9s ease-out both}@keyframes rise{from{opacity:0;transform:translateY(14px)}}}
 @media (prefers-reduced-motion:reduce){video.bg{transition:none}}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+<symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></symbol>
+<symbol id="i-pause" viewBox="0 0 24 24"><rect fill="currentColor" x="6" y="5" width="4.2" height="14" rx="1.2"/><rect fill="currentColor" x="13.8" y="5" width="4.2" height="14" rx="1.2"/></symbol>
+<symbol id="i-prev" viewBox="0 0 24 24"><rect fill="currentColor" x="5" y="5" width="2.4" height="14" rx="1"/><path fill="currentColor" d="M19 6.2v11.6a.8.8 0 0 1-1.25.66L9.4 12.66a.8.8 0 0 1 0-1.32l8.35-5.8A.8.8 0 0 1 19 6.2z"/></symbol>
+<symbol id="i-next" viewBox="0 0 24 24"><rect fill="currentColor" x="16.6" y="5" width="2.4" height="14" rx="1"/><path fill="currentColor" d="M5 6.2v11.6a.8.8 0 0 0 1.25.66l8.35-5.8a.8.8 0 0 0 0-1.32L6.25 5.54A.8.8 0 0 0 5 6.2z"/></symbol>
+<symbol id="i-shuffle" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></symbol>
+<symbol id="i-repeat" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m17 2 4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3"/></symbol>
+<symbol id="i-vol" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M11 5 6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+</defs></svg>
 <img class="bg" id="photo" src="media/jocker-wink.jpg" alt="Jocker Wink avec son casque violet">
 <video class="bg" id="vid" muted loop playsinline preload="metadata" aria-hidden="true" tabindex="-1"></video>
 <div class="shade"></div>
@@ -85,19 +104,19 @@ footer{margin-top:26px;font-size:.85rem;opacity:.8;text-shadow:0 1px 8px #000}
       <span class="time" id="dur">0:00</span>
     </div>
     <div class="ctrls">
-      <button class="ctl sm" id="shuf" type="button" aria-pressed="false" aria-label="Lecture aléatoire">🔀</button>
-      <button class="ctl" id="prev" type="button" aria-label="Précédent">⏮</button>
-      <button class="ctl main" id="play" type="button" aria-label="Lecture">▶</button>
-      <button class="ctl" id="next" type="button" aria-label="Suivant">⏭</button>
-      <button class="ctl sm" id="rep" type="button" aria-pressed="false" aria-label="Répéter le morceau">🔁</button>
+      <button class="ctl sm" id="shuf" type="button" aria-pressed="false" aria-label="Lecture aléatoire"><svg class="ic"><use href="#i-shuffle"/></svg></button>
+      <button class="ctl" id="prev" type="button" aria-label="Précédent"><svg class="ic"><use href="#i-prev"/></svg></button>
+      <button class="ctl main" id="play" type="button" aria-label="Lecture"><svg class="ic"><use href="#i-play"/></svg></button>
+      <button class="ctl" id="next" type="button" aria-label="Suivant"><svg class="ic"><use href="#i-next"/></svg></button>
+      <button class="ctl sm" id="rep" type="button" aria-pressed="false" aria-label="Répéter le morceau"><svg class="ic"><use href="#i-repeat"/></svg></button>
     </div>
     <div class="opts">
-      <div class="vol"><span aria-hidden="true">🔊</span><input type="range" id="vol" min="0" max="100" value="80" aria-label="Volume"></div>
+      <div class="vol"><svg class="ic sm" aria-hidden="true"><use href="#i-vol"/></svg><input type="range" id="vol" min="0" max="100" value="80" aria-label="Volume"></div>
       <span style="font-size:.8rem;opacity:.7">Espace : lecture · ← → : ±10 s</span>
     </div>
     <div class="err" id="err" role="alert"></div>
     <ul id="list"></ul>
-    <button class="lock" id="lock" type="button">Verrouiller</button>
+    <button class="lock" id="lock" type="button"><svg class="ic"><use href="#i-lock"/></svg><span>Verrouiller</span></button>
   </section>
 
   <footer>© Jocker Wink. Musique protégée : écoute en streaming uniquement.</footer>
@@ -107,8 +126,10 @@ footer{margin-top:26px;font-size:.85rem;opacity:.8;text-shadow:0 1px 8px #000}
 "use strict";
 /* ====== À MODIFIER ====== */
 const TRACKS = [
-  { title: "Jocker Wink Mehdi",  file: "music/jocker-wink-mehdi.m4a",  video: "media/video-club.mp4",   pos: "50% 50%" },
-  { title: "Ritmo Veloz Favela", file: "music/ritmo-veloz-favela.m4a", video: "media/video-favela.mp4", pos: "50% 50%" }
+  { title: "Jocker Wink Mehdi",  file: "music/jocker-wink-mehdi.m4a",  video: "media/video-club.mp4",         thumb: "media/thumb-club.jpg",         pos: "50% 50%" },
+  { title: "Ritmo Veloz Favela", file: "music/ritmo-veloz-favela.m4a", video: "media/video-favela.mp4",       thumb: "media/thumb-favela.jpg",       pos: "50% 50%" },
+  { title: "Favela Beat",        file: "music/favela-beat.m4a",        video: "media/video-beat.mp4",         thumb: "media/thumb-beat.jpg",         pos: "50% 50%" },
+  { title: "Ritmo Clandestino",  file: "music/ritmo-clandestino.m4a",  video: "media/video-clandestino.mp4",  thumb: "media/thumb-clandestino.jpg",  pos: "50% 50%" }
 ];
 // SHA-256 du code premium (code actuel : WINK2026 — à changer)
 const CODE_HASH = "3f0b518325c9f63610b3de68ce7e57eb3b30f5e6576876560232cbb3c8150860";
@@ -123,6 +144,7 @@ async function sha256(t){
   const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t));
   return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2,"0")).join("");
 }
+const ic = n => '<svg class="ic"><use href="#i-' + n + '"/></svg>';
 const fmt = s => isFinite(s) ? Math.floor(s/60) + ":" + String(Math.floor(s%60)).padStart(2,"0") : "0:00";
 
 async function unlock(){
@@ -160,9 +182,12 @@ function build(){
   TRACKS.forEach((t,i) => {
     const li = document.createElement("li");
     li.className = "track"; li.tabIndex = 0; li.setAttribute("role","button");
+    const left = document.createElement("span"); left.className = "l";
+    const im = document.createElement("img"); im.src = t.thumb; im.alt = ""; im.width = 64; im.height = 36;
     const name = document.createElement("span"); name.textContent = t.title;
+    left.append(im, name);
     const d = document.createElement("span"); d.textContent = "";
-    li.append(name, d);
+    li.append(left, d);
     li.onclick = () => load(i, true);
     li.onkeydown = e => { if(e.key === "Enter" || e.key === " "){ e.preventDefault(); load(i,true); } };
     $("list").appendChild(li);
@@ -179,8 +204,8 @@ function build(){
   $("seek").oninput = () => { seeking = true; $("cur").textContent = fmt(audio.duration * $("seek").value / 1000); };
   $("seek").onchange = () => { audio.currentTime = audio.duration * $("seek").value / 1000; seeking = false; };
 
-  audio.onplay  = () => { vid.play().catch(()=>{}); startViz(); $("play").textContent = "⏸"; $("play").setAttribute("aria-label","Pause"); };
-  audio.onpause = () => { vid.pause(); $("play").textContent = "▶"; $("play").setAttribute("aria-label","Lecture"); };
+  audio.onplay  = () => { vid.play().catch(()=>{}); startViz(); $("play").innerHTML = ic("pause"); $("play").setAttribute("aria-label","Pause"); };
+  audio.onpause = () => { vid.pause(); $("play").innerHTML = ic("play"); $("play").setAttribute("aria-label","Lecture"); };
   audio.onended = () => { if(repeat){ audio.currentTime = 0; audio.play().catch(()=>{}); } else step(1); };
   audio.onloadedmetadata = () => $("dur").textContent = fmt(audio.duration);
   audio.ontimeupdate = () => {
@@ -219,7 +244,7 @@ function load(i, autoplay){
   }, 350);
   if("mediaSession" in navigator){
     navigator.mediaSession.metadata = new MediaMetadata({ title: t.title, artist: "Jocker Wink", album: "Premium Music",
-      artwork: [{ src: "media/jocker-wink.jpg", sizes: "800x1266", type: "image/jpeg" }] });
+      artwork: [{ src: "media/icon-192.png", sizes: "192x192", type: "image/png" }, { src: "media/jocker-wink.jpg", sizes: "800x1266", type: "image/jpeg" }] });
   }
   if(autoplay) audio.play().catch(()=>{});
 }
