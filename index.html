@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; media-src 'self' blob:; img-src 'self' data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>Jocker Wink — Premium Music</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rye&family=Lora:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --sky-top:#1b2548; --sky-mid:#5b3f6e; --sky-low:#d9774f;
+  --brass:#e8b04a; --paper:#fbf3e4; --ink:#1a1530; --panel:rgba(20,16,44,.72);
+}
+@media (prefers-color-scheme: light){:root{--panel:rgba(20,16,44,.78)}}
+*{box-sizing:border-box;margin:0}
+html{min-height:100%;background:var(--sky-top)}
+body{min-height:100vh;font-family:Lora,Georgia,serif;color:var(--paper);
+  background:linear-gradient(180deg,var(--sky-top) 0%,var(--sky-mid) 55%,var(--sky-low) 100%) fixed;
+  padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);
+  -webkit-user-select:none;user-select:none}
+main{max-width:760px;margin:0 auto;padding:48px 20px 64px}
+h1{font-family:Rye,Georgia,serif;font-weight:400;font-size:clamp(2.6rem,10vw,5rem);line-height:1;color:var(--brass);text-shadow:0 3px 0 rgba(0,0,0,.35)}
+.sub{margin-top:12px;font-size:1.05rem;opacity:.9;max-width:46ch}
+.panel{margin-top:32px;background:var(--panel);border:2px solid var(--brass);border-radius:6px;padding:20px}
+#gate p{margin-bottom:14px}
+#gate .row{display:flex;gap:10px;flex-wrap:wrap}
+input,button{font:inherit}
+input{flex:1;min-width:180px;padding:12px 14px;border-radius:4px;border:2px solid #fff3;background:#0003;color:var(--paper)}
+input:focus,button:focus-visible,.track:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
+.btn{padding:12px 20px;border:0;border-radius:4px;background:var(--brass);color:var(--ink);font-weight:600;cursor:pointer}
+.btn:hover{filter:brightness(1.08)}
+#msg{margin-top:10px;min-height:1.3em;color:#ffb4a0}
+#player{display:none}
+.now{font-family:Rye,Georgia,serif;font-size:1.5rem;color:var(--brass)}
+.bar{display:flex;align-items:center;gap:12px;margin-top:14px}
+.ctl{width:46px;height:46px;border-radius:50%;border:2px solid var(--brass);background:transparent;color:var(--brass);font-size:1.1rem;cursor:pointer}
+.ctl.main{background:var(--brass);color:var(--ink);width:56px;height:56px}
+input[type=range]{accent-color:var(--brass);padding:0;border:0;background:none;min-width:0;width:100%}
+.time{font-variant-numeric:tabular-nums;font-size:.9rem;min-width:44px}
+.vol{display:flex;align-items:center;gap:8px;margin-top:14px;max-width:240px}
+ul{list-style:none;padding:0;margin-top:22px;border-top:1px solid #fff3}
+.track{display:flex;justify-content:space-between;gap:12px;padding:14px 6px;border-bottom:1px solid #fff3;cursor:pointer}
+.track:hover{background:#fff1}
+.track[aria-current=true]{color:var(--brass);font-weight:600}
+.err{color:#ffb4a0;margin-top:10px;min-height:1.3em}
+footer{margin-top:28px;font-size:.85rem;opacity:.75}
+@media (prefers-reduced-motion:no-preference){h1{animation:rise .9s ease-out both}@keyframes rise{from{opacity:0;transform:translateY(14px)}}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Jocker Wink</h1>
+  <p class="sub">Premium Music. Écoute ma country en streaming, directement sur le site.</p>
+
+  <section class="panel" id="gate" aria-label="Accès premium">
+    <p>Entre ton code premium pour écouter la musique.</p>
+    <div class="row">
+      <input id="code" type="password" autocomplete="off" placeholder="Code premium" aria-label="Code premium">
+      <button class="btn" id="go" type="button">Entrer</button>
+    </div>
+    <div id="msg" role="alert"></div>
+  </section>
+
+  <section class="panel" id="player" aria-label="Lecteur">
+    <div class="now" id="title">—</div>
+    <div class="bar">
+      <button class="ctl" id="prev" type="button" aria-label="Précédent">⏮</button>
+      <button class="ctl main" id="play" type="button" aria-label="Lecture">▶</button>
+      <button class="ctl" id="next" type="button" aria-label="Suivant">⏭</button>
+      <span class="time" id="cur">0:00</span>
+      <input type="range" id="seek" min="0" max="1000" value="0" aria-label="Position">
+      <span class="time" id="dur">0:00</span>
+    </div>
+    <div class="vol"><span aria-hidden="true">🔊</span><input type="range" id="vol" min="0" max="100" value="80" aria-label="Volume"></div>
+    <div class="err" id="err" role="alert"></div>
+    <ul id="list"></ul>
+  </section>
+
+  <footer>© Jocker Wink. Musique protégée : écoute en streaming uniquement.</footer>
+</main>
+
+<script>
+"use strict";
+/* ====== À MODIFIER ====== */
+// Tes morceaux : mets les fichiers .mp3 dans le dossier "music" à côté de index.html
+const TRACKS = [
+  { title: "White House Sky", file: "music/white-house-sky.mp3" },
+  { title: "Titre 2",         file: "music/titre-2.mp3" },
+  { title: "Titre 3",         file: "music/titre-3.mp3" }
+];
+// Empreinte SHA-256 du code premium (code actuel : WINK2026 — à changer, voir le guide)
+const CODE_HASH = "3f0b518325c9f63610b3de68ce7e57eb3b30f5e6576876560232cbb3c8150860";
+/* ======================== */
+
+const $ = id => document.getElementById(id);
+let audio = null, idx = 0, seeking = false;
+
+async function sha256(t){
+  const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t));
+  return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2,"0")).join("");
+}
+const fmt = s => isFinite(s) ? Math.floor(s/60) + ":" + String(Math.floor(s%60)).padStart(2,"0") : "0:00";
+
+async function unlock(){
+  const ok = (await sha256($("code").value.trim())) === CODE_HASH;
+  if(!ok){ $("msg").textContent = "Code incorrect. Réessaie."; return; }
+  $("code").value = ""; $("gate").style.display = "none"; $("player").style.display = "block";
+  build();
+}
+$("go").onclick = unlock;
+$("code").addEventListener("keydown", e => { if(e.key === "Enter") unlock(); });
+
+function build(){
+  audio = new Audio();
+  audio.preload = "none";
+  audio.controlsList = "nodownload noplaybackrate";
+  audio.disableRemotePlayback = true;
+
+  const ul = $("list");
+  TRACKS.forEach((t,i) => {
+    const li = document.createElement("li");
+    li.className = "track"; li.tabIndex = 0; li.setAttribute("role","button");
+    li.textContent = t.title;
+    li.onclick = () => load(i, true);
+    li.onkeydown = e => { if(e.key === "Enter" || e.key === " "){ e.preventDefault(); load(i,true); } };
+    ul.appendChild(li);
+  });
+
+  $("play").onclick = () => audio.paused ? audio.play().catch(()=>{}) : audio.pause();
+  $("prev").onclick = () => load((idx - 1 + TRACKS.length) % TRACKS.length, true);
+  $("next").onclick = () => load((idx + 1) % TRACKS.length, true);
+  $("vol").oninput = e => audio.volume = e.target.value / 100;
+  $("seek").oninput = () => { seeking = true; $("cur").textContent = fmt(audio.duration * $("seek").value / 1000); };
+  $("seek").onchange = () => { audio.currentTime = audio.duration * $("seek").value / 1000; seeking = false; };
+
+  audio.onplay  = () => { $("play").textContent = "⏸"; $("play").setAttribute("aria-label","Pause"); };
+  audio.onpause = () => { $("play").textContent = "▶"; $("play").setAttribute("aria-label","Lecture"); };
+  audio.onended = () => $("next").click();
+  audio.onloadedmetadata = () => $("dur").textContent = fmt(audio.duration);
+  audio.ontimeupdate = () => {
+    if(seeking || !audio.duration) return;
+    $("seek").value = audio.currentTime / audio.duration * 1000;
+    $("cur").textContent = fmt(audio.currentTime);
+  };
+  audio.onerror = () => { $("err").textContent = "Fichier introuvable : vérifie le dossier « music » et le nom du fichier."; };
+  audio.volume = 0.8;
+  load(0, false);
+}
+
+function load(i, autoplay){
+  idx = i; $("err").textContent = "";
+  audio.src = TRACKS[i].file;
+  $("title").textContent = TRACKS[i].title;
+  $("seek").value = 0; $("cur").textContent = "0:00"; $("dur").textContent = "0:00";
+  [...$("list").children].forEach((li,k) => li.setAttribute("aria-current", k === i ? "true" : "false"));
+  if(autoplay) audio.play().catch(()=>{});
+}
+
+/* Freins anti-téléchargement (dissuasion) */
+document.addEventListener("contextmenu", e => e.preventDefault());
+document.addEventListener("dragstart", e => e.preventDefault());
+document.addEventListener("keydown", e => {
+  const k = e.key.toLowerCase();
+  if((e.ctrlKey || e.metaKey) && ["s","u","p"].includes(k)) e.preventDefault();
+});
+</script>
+</body>
+</html>
